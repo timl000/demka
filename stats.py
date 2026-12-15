@@ -87,6 +87,10 @@ def compute(p, d):
             S[a]["wall_k"] += 1
         if k["ns"]:
             S[a]["noscope_k"] += 1
+        if k.get("ab"):
+            S[a]["blind_k"] += 1
+        if k.get("air"):
+            S[a]["air_k"] += 1
         if k.get("as") in S and k["as"] != a:
             S[k["as"]]["a"] += 1
             per_round[k["as"]][r][3] = 1

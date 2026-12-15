@@ -8,7 +8,8 @@ GAME = Path.home() / ".local/share/Steam/steamapps/common/Counter-Strike Global 
 STEP = 4  # беремо кожен 4-й тік (64 тік → 16 кадрів/с, між ними плавно добудовує браузер)
 
 PROPS = ["X", "Y", "Z", "yaw", "health", "armor_value", "is_alive", "team_num",
-         "active_weapon_name", "flash_duration", "balance", "team_rounds_total", "approximate_spotted_by"]
+         "active_weapon_name", "flash_duration", "balance", "team_rounds_total", "approximate_spotted_by",
+         "is_scoped", "ducking", "is_airborne"]
 
 NADE = {"CSmokeGrenadeProjectile": "smoke", "CFlashbangProjectile": "flash",
         "CHEGrenadeProjectile": "he", "CMolotovProjectile": "molly",
@@ -127,7 +128,8 @@ def parse(path, progress=lambda s: None):
     for sid, g in df.groupby("steamid", sort=False):
         name = g["name"].iloc[-1]
         cols = {k: [None] * n for k in ("x", "y", "z", "yaw", "hp", "ar", "team", "w", "fl", "m")}
-        cols["sb"] = [0] * n   # бітова маска: хто з гравців (за індексом) бачить цього гравця
+        cols["sb"] = [0] * n
+        cols["st"] = [0] * n   # стан: 1 — в скопі, 2 — присів, 4 — у повітрі   # бітова маска: хто з гравців (за індексом) бачить цього гравця
         for r in g.itertuples(index=False):
             i = ti[r.tick]
             alive = bool(r.is_alive) and (r.health or 0) > 0
@@ -153,6 +155,7 @@ def parse(path, progress=lambda s: None):
                 if j is not None:
                     m |= 1 << j
             cols["sb"][i] = m
+            cols["st"][i] = (1 if r.is_scoped else 0) | (2 if r.ducking else 0) | (4 if r.is_airborne else 0)
         team = max(set(t for t in cols["team"] if t), key=cols["team"].count, default=0)
         players.append({"sid": str(sid), "name": str(name), "team": team, **cols})
 
@@ -207,7 +210,9 @@ def parse(path, progress=lambda s: None):
                       "v": str(r.user_steamid), "as": r.assister_steamid if isinstance(r.assister_steamid, str) else None,
                       "w": r.weapon, "hs": bool(r.headshot), "ws": bool(r.thrusmoke),
                       "ns": bool(r.noscope), "wb": int(r.penetrated or 0) > 0,
-                      "fa": bool(r.assistedflash), "vx": _num(r.user_X), "vy": _num(r.user_Y)})
+                      "fa": bool(r.assistedflash), "vx": _num(r.user_X), "vy": _num(r.user_Y),
+                      "ab": bool(r.attackerblind), "air": bool(r.attackerinair),
+                      "dist": round(float(r.distance or 0), 1)})
 
     progress("гранати")
     nades = []
