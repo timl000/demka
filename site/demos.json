@@ -1,0 +1,148 @@
+{
+"demos": [
+{
+"id": "3859681564665315458",
+"file": "match_3859681564665315458.dem",
+"map": "de_ancient",
+"server": "Valve Counter-Strike 2 eu_north Server (srcds7004-sto1.187.297)",
+"mtime": 1797304286,
+"size": 182774448,
+"src": "steam",
+"ready": true,
+"job": null,
+"sum": {
+"rounds": 18,
+"score": [
+13,
+5
+],
+"mine": 13,
+"theirs": 5,
+"k": 22,
+"d": 11,
+"players": 10,
+"me": "Tim"
+}
+},
+{
+"id": "229bad442cab4743",
+"file": "match730_003837822027964612816_0741942170_184.dem",
+"map": "de_vertigo",
+"server": "Valve Counter-Strike 2 eu_north Server (srcds4005-sto1.184.172)",
+"mtime": 1787125195,
+"size": 40555750,
+"src": "cs2",
+"ready": true,
+"job": null,
+"sum": {
+"rounds": 16,
+"score": [
+7,
+9
+],
+"mine": 7,
+"theirs": 9,
+"k": 6,
+"d": 13,
+"players": 4,
+"me": "Tim"
+}
+},
+{
+"id": "bdc57c489a230477",
+"file": "match730_003833820462769504901_0941498806_272.dem",
+"map": "de_nuke",
+"server": "Valve Counter-Strike 2 eu_west Server (srcds224-fra2.272.50)",
+"mtime": 1785262778,
+"size": 35963267,
+"src": "cs2",
+"ready": true,
+"job": null,
+"sum": {
+"rounds": 16,
+"score": [
+8,
+8
+],
+"mine": 8,
+"theirs": 8,
+"k": 13,
+"d": 8,
+"players": 4,
+"me": "Tim"
+}
+},
+{
+"id": "c54333a2cb63e77a",
+"file": "match730_003823939712263913989_0008808575_411.dem",
+"map": "de_vertigo",
+"server": "Valve Counter-Strike 2 poland Server (srcds4016-waw2.411.233)",
+"mtime": 1780758916,
+"size": 139644486,
+"src": "cs2",
+"ready": true,
+"job": null,
+"sum": {
+"rounds": 16,
+"score": [
+3,
+13
+],
+"mine": 13,
+"theirs": 3,
+"k": 1,
+"d": 2,
+"players": 10,
+"me": "Tim"
+}
+},
+{
+"id": "24f69d6d719b9a95",
+"file": "match730_003823720752683679846_1516149482_274.dem",
+"map": "de_poseidon",
+"server": "Valve Counter-Strike 2 eu_west Server (srcds423-fra2.274.164)",
+"mtime": 1780558936,
+"size": 55378755,
+"src": "cs2",
+"ready": true,
+"job": null,
+"sum": {
+"rounds": 15,
+"score": [
+9,
+6
+],
+"mine": 9,
+"theirs": 6,
+"k": 7,
+"d": 11,
+"players": 4,
+"me": "Tim"
+}
+},
+{
+"id": "4898e44cf91c5fe4",
+"file": "match730_003820383880922267794_0426782872_411.dem",
+"map": "de_inferno",
+"server": "Valve Counter-Strike 2 poland Server (srcds4023-waw2.411.227)",
+"mtime": 1779004925,
+"size": 36738580,
+"src": "cs2",
+"ready": true,
+"job": null,
+"sum": {
+"rounds": 11,
+"score": [
+2,
+9
+],
+"mine": 2,
+"theirs": 9,
+"k": 3,
+"d": 11,
+"players": 4,
+"me": "Tim"
+}
+}
+]
+}

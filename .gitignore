@@ -1,0 +1,6 @@
+.venv/
+steam/node_modules/
+__pycache__/
+*.dem
+*.part
+site/index.html
