@@ -49,6 +49,8 @@ header .hint{color:var(--dim);font-size:12px}
 #hud .sc{font-size:20px}
 #hud .clock{font-variant-numeric:tabular-nums;color:var(--dim);font-weight:600}
 #hud .bombt{color:var(--loss)}
+#vis{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:rgba(15,17,21,.85);border:1px solid var(--line);border-radius:9px;padding:5px 12px;font-size:12px;pointer-events:none;white-space:nowrap}
+#vis .see{color:#ffe27a}#vis .seen{color:#ff6b6b}
 #layers{position:absolute;top:12px;right:12px;display:flex;gap:6px;flex-direction:column;align-items:flex-end}
 #layers button{font-size:12px;padding:4px 8px;background:rgba(27,31,38,.9)}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:16px}
@@ -154,7 +156,7 @@ h3{margin:2px 2px 6px;font-size:12px;letter-spacing:1px;color:var(--dim);font-we
   <div id="title" style="font-weight:700"></div>
   <button id="statsBtn" class="hidden">📊 Статистика</button>
   <div class="sp"></div>
-  <div class="hint" id="hint">Пробіл — пауза · ←/→ — 5 с · [ ] — раунд · колесо — зум · F — стежити за собою</div>
+  <div class="hint" id="hint">Пробіл — пауза · ←/→ — 5 с · [ ] — раунд · колесо — зум · F — стежити за собою · клік по гравцю зліва — стежити й бачити, кого він бачить</div>
 </header>
 
 <section id="home">
@@ -167,6 +169,7 @@ h3{margin:2px 2px 6px;font-size:12px;letter-spacing:1px;color:var(--dim);font-we
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="hud"><span class="sc" id="score"></span><span class="clock" id="clock"></span></div>
+    <div id="vis" class="hidden"></div>
     <div id="layers">
       <button data-l="tracers" class="on">Трасери</button>
       <button data-l="nades" class="on">Гранати</button>
@@ -570,6 +573,37 @@ function draw() {
     ctx.globalAlpha = 1;
   }
 
+  // видимість для гравця, за яким стежиш: кого він бачить і хто бачить його
+  const vis = {sees: new Set(), seen: new Set()};
+  if (follow != null) {
+    const F = D.players[follow], fs = pstate(F, cur), [fi] = frameAt(cur);
+    if (fs.alive) {
+      const [fx, fy] = ws(fs.x, fs.y);
+      for (const E of D.players) {
+        if (E === F) continue;
+        const es = pstate(E, cur);
+        if (!es.alive || es.team === fs.team) continue;
+        const sees = (E.sb[fi] >> F.i) & 1, seen = (F.sb[fi] >> E.i) & 1;
+        if (sees) vis.sees.add(E.i);
+        if (seen) vis.seen.add(E.i);
+        if (!sees && !seen) continue;
+        const [ex, ey] = ws(es.x, es.y);
+        ctx.setLineDash(sees && seen ? [] : [7 * u, 5 * u]);
+        ctx.strokeStyle = sees && seen ? 'rgba(255,170,60,.9)' : sees ? 'rgba(255,226,122,.85)' : 'rgba(255,90,90,.85)';
+        ctx.lineWidth = 2 * u;
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.setLineDash([]);
+        if (seen) {   // ворог бачить тебе — червоне кільце, що пульсує
+          ctx.strokeStyle = `rgba(255,80,80,${0.55 + 0.45 * Math.sin(performance.now() / 120)})`; ctx.lineWidth = 2.5 * u;
+          ctx.beginPath(); ctx.arc(ex, ey, 17 * u, 0, 7); ctx.stroke();
+        }
+      }
+      const nm = set => [...set].map(i => esc(D.players[i].name)).join(', ');
+      $('#vis').innerHTML = `<span class="see">👁 ${esc(F.name)} бачить: ${nm(vis.sees) || 'нікого'}</span> &nbsp;·&nbsp; <span class="seen">🎯 його бачать: ${nm(vis.seen) || 'ніхто'}</span>`;
+      $('#vis').classList.remove('hidden');
+    } else $('#vis').classList.add('hidden');
+  } else $('#vis').classList.add('hidden');
+
   // гравці
   const R0 = 8 * u;
   for (const p of D.players) {
@@ -577,6 +611,8 @@ function draw() {
     if (!st.alive || !TC[st.team]) continue;
     const [x, y] = ws(st.x, st.y);
     ctx.globalAlpha = onFloor(st.z) ? 1 : 0.35;
+    if (follow != null && p.i !== follow && D.players[follow] && pstate(D.players[follow], cur).alive
+        && st.team !== pstate(D.players[follow], cur).team && !vis.sees.has(p.i)) ctx.globalAlpha *= 0.4;
     const c = TC[st.team], a = -st.yaw * Math.PI / 180;
     // конус погляду
     const g = ctx.createRadialGradient(x, y, R0, x, y, R0 * 4.5);
@@ -826,6 +862,8 @@ async function fromHash() {
   await openDemo(m[1]);
   if (m[2] && D) setRound(+m[2] - 1);
   if (m[3] && D) cur = D.rounds[R].freeze + 64 * +m[3];
+  const fm = location.hash.match(/\/f(\d{17})/);
+  if (fm && D && D.bySid[fm[1]]) { follow = D.bySid[fm[1]].i; cam.z = 2.2; }
   const ex = location.hash.match(/\/(stats|p(\d{17}))$/);
   if (ex && D && D.stats) { toggleStats(true); if (ex[2]) openProfile(ex[2]); }
 }

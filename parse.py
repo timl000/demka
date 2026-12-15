@@ -8,7 +8,7 @@ GAME = Path.home() / ".local/share/Steam/steamapps/common/Counter-Strike Global 
 STEP = 4  # беремо кожен 4-й тік (64 тік → 16 кадрів/с, між ними плавно добудовує браузер)
 
 PROPS = ["X", "Y", "Z", "yaw", "health", "armor_value", "is_alive", "team_num",
-         "active_weapon_name", "flash_duration", "balance", "team_rounds_total"]
+         "active_weapon_name", "flash_duration", "balance", "team_rounds_total", "approximate_spotted_by"]
 
 NADE = {"CSmokeGrenadeProjectile": "smoke", "CFlashbangProjectile": "flash",
         "CHEGrenadeProjectile": "he", "CMolotovProjectile": "molly",
@@ -123,9 +123,11 @@ def parse(path, progress=lambda s: None):
     n = len(ticks)
 
     players, weapons, widx = [], [], {}
+    order = {str(sid): i for i, (sid, _) in enumerate(df.groupby("steamid", sort=False))}
     for sid, g in df.groupby("steamid", sort=False):
         name = g["name"].iloc[-1]
         cols = {k: [None] * n for k in ("x", "y", "z", "yaw", "hp", "ar", "team", "w", "fl", "m")}
+        cols["sb"] = [0] * n   # бітова маска: хто з гравців (за індексом) бачить цього гравця
         for r in g.itertuples(index=False):
             i = ti[r.tick]
             alive = bool(r.is_alive) and (r.health or 0) > 0
@@ -145,6 +147,12 @@ def parse(path, progress=lambda s: None):
                 weapons.append(wn)
             cols["w"][i] = widx[wn]
             cols["fl"][i] = 1 if (r.flash_duration or 0) > 0.5 else 0
+            m = 0
+            for o in (r.approximate_spotted_by if r.approximate_spotted_by is not None else ()):
+                j = order.get(str(o))
+                if j is not None:
+                    m |= 1 << j
+            cols["sb"][i] = m
         team = max(set(t for t in cols["team"] if t), key=cols["team"].count, default=0)
         players.append({"sid": str(sid), "name": str(name), "team": team, **cols})
 
