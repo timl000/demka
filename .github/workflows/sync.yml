@@ -1,11 +1,11 @@
 name: sync
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", ".github/workflows/sync.yml"]
+    paths: ["index.html", ".github/workflows/sync.yml", "site/data/**", "site/demos.json"]
 permissions:
   contents: write
   pages: write
@@ -44,14 +44,20 @@ jobs:
           DEMKA_CONFIG="$CFG" python ci.py
           rm -f "$CFG"
       - name: Зберегти
+        id: save
         run: |
           git config user.name "demka-bot"
           git config user.email "demka-bot@users.noreply.github.com"
           git add site
+          if git diff --cached --quiet -- site/data site/demos.json; then echo "new=0" >> "$GITHUB_OUTPUT"; else echo "new=1" >> "$GITHUB_OUTPUT"; fi
           git diff --cached --quiet || (git commit -m "нові матчі" && git push)
+      # публікуємо лише коли з'явився матч або змінився сайт (не кожні 5 хв)
       - name: Зібрати сторінку
+        if: steps.save.outputs.new == '1' || github.event_name != 'schedule'
         run: cp index.html site/index.html
       - uses: actions/upload-pages-artifact@v3
+        if: steps.save.outputs.new == '1' || github.event_name != 'schedule'
         with: { path: site }
       - id: deploy
+        if: steps.save.outputs.new == '1' || github.event_name != 'schedule'
         uses: actions/deploy-pages@v4

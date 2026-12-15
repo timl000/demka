@@ -65,8 +65,12 @@ def build_summary(i, d):
     team_end = next((t for t in reversed(pl["team"]) if t), 0) if pl else 0
     mine = last[0] if team_end == 2 else last[1] if team_end == 3 else None
     theirs = last[1] if team_end == 2 else last[0] if team_end == 3 else None
+    st = d.get("stats", {}).get(me, {})
+    if st:
+        k, de = st.get("k", k), st.get("d", de)
     return {"rounds": len(d["rounds"]), "score": last, "mine": mine, "theirs": theirs,
-            "k": k, "d": de, "players": len(d["players"]), "me": pl["name"] if pl else None}
+            "k": k, "d": de, "players": len(d["players"]), "me": pl["name"] if pl else None,
+            "rating": st.get("rating"), "adr": st.get("adr"), "hs": st.get("hs")}
 
 
 def my_sids():
@@ -85,6 +89,14 @@ def my_sids():
     return []
 
 
+def api_key():
+    cfg = Path(os.environ.get("DEMKA_CONFIG", Path.home() / ".config/demka.json"))
+    try:
+        return json.loads(cfg.read_text()).get("api_key")
+    except (OSError, ValueError):
+        return None
+
+
 def me_in(d):
     sids = my_sids()
     present = {p["sid"] for p in d["players"]}
@@ -100,6 +112,7 @@ def run_parse(i, f):
         d = parse.parse(f, prog)
         d["file"] = f.name
         d["me"] = me_in(d)
+        parse.steam_profiles(d, api_key())
         raw = json.dumps(d, separators=(",", ":"), ensure_ascii=False).encode()
         (CACHE / f"{i}.json.gz").write_bytes(gzip.compress(raw, 6))
         summary_path(i).write_text(json.dumps(build_summary(i, d), ensure_ascii=False))

@@ -93,6 +93,58 @@ h3{margin:2px 2px 6px;font-size:12px;letter-spacing:1px;color:var(--dim);font-we
 #tl .mk.bomb{background:var(--loss)}
 #speed button{padding:4px 8px;font-size:12px}
 #play{width:42px;font-size:16px}
+
+/* ---------- статистика */
+#statsBtn{margin-left:6px}
+#stats{position:absolute;inset:52px 0 0 0;background:var(--bg);overflow:auto;padding:18px 22px 40px;z-index:5}
+#stats h2{margin:0 0 4px;font-size:20px}
+#stats .sub{color:var(--dim);margin-bottom:16px}
+.st{border-collapse:separate;border-spacing:0;width:100%;margin-bottom:22px;font-variant-numeric:tabular-nums;font-size:13px}
+.st th{position:sticky;top:-18px;background:var(--panel);color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.3px;padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;cursor:help}
+.st th.grp{text-align:center;color:#aab1bc;border-bottom:0;padding-bottom:0;cursor:default}
+.st th:first-child,.st td:first-child{text-align:left}
+.st td{padding:8px 6px;text-align:right;border-bottom:1px solid #1d2128;white-space:nowrap}
+.st tr.row{cursor:pointer}
+.st tr.row:hover td{background:#171b21}
+.st tr.me td{background:rgba(255,122,61,.06)}
+.st td.nm{display:flex;align-items:center;gap:8px;font-weight:650;max-width:220px}
+.st td.nm span{overflow:hidden;text-overflow:ellipsis}
+.st .sep{border-left:1px solid var(--line)}
+.ava{width:26px;height:26px;border-radius:6px;background:#2a2f38 center/cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim)}
+.good{color:#4fd18b}.bad{color:#f05d5e}.mid{color:var(--text)}
+.rt{font-weight:800}
+.teamhead{display:flex;align-items:baseline;gap:10px;margin:6px 0 8px}
+.teamhead b{font-size:16px}
+
+/* ---------- профіль */
+#prof{position:fixed;inset:0;background:rgba(5,6,8,.72);display:flex;align-items:center;justify-content:center;z-index:20}
+#prof .box{width:min(980px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.ph{display:flex;gap:16px;align-items:center}
+.ph .big{width:84px;height:84px;border-radius:14px;background:#2a2f38 center/cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--dim)}
+.ph h2{margin:0;font-size:24px}
+.ph .clan{color:var(--dim)}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.links a{color:var(--text);text-decoration:none;font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 9px}
+.links a:hover{border-color:var(--acc)}
+.rank{display:inline-block;font-weight:800;padding:3px 10px;border-radius:7px;font-style:italic;margin-left:8px;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:18px 0}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .l{color:var(--dim);font-size:11px;letter-spacing:.3px}
+.tile .v{font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .h{color:var(--dim);font-size:11px;margin-top:2px}
+.sec{margin:18px 0 8px;font-size:12px;letter-spacing:1px;color:var(--dim);font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;padding-top:14px}
+.bars .b{flex:1;position:relative;background:#2a2f38;border-radius:3px 3px 0 0;min-height:3px}
+.bars .b.won{background:#3a4a3f}
+.bars .b i{position:absolute;left:0;right:0;bottom:0;border-radius:3px 3px 0 0;background:var(--acc)}
+.bars .b em{position:absolute;top:-15px;left:0;right:0;text-align:center;font-style:normal;font-size:10px;color:#fff;font-weight:700}
+.bars .b.dead::after{content:"";position:absolute;left:50%;bottom:-8px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--loss)}
+.wt{width:100%;border-collapse:collapse;font-size:13px}
+.wt td{padding:5px 4px;border-bottom:1px solid #1d2128}
+.wt td:not(:first-child){text-align:right;color:var(--dim)}
+.xh{display:flex;gap:8px;align-items:center;font-family:ui-monospace,monospace;font-size:12px;color:var(--dim);margin-top:10px;flex-wrap:wrap}
+.pl .pbtn{grid-row:1;grid-column:2;justify-self:end}
+.pl .prof{font-size:11px;padding:1px 6px;border-radius:5px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -100,6 +152,7 @@ h3{margin:2px 2px 6px;font-size:12px;letter-spacing:1px;color:var(--dim);font-we
   <div class="logo">ДЕМ<b>КА</b></div>
   <button id="back" class="hidden">← Катки</button>
   <div id="title" style="font-weight:700"></div>
+  <button id="statsBtn" class="hidden">📊 Статистика</button>
   <div class="sp"></div>
   <div class="hint" id="hint">Пробіл — пауза · ←/→ — 5 с · [ ] — раунд · колесо — зум · F — стежити за собою</div>
 </header>
@@ -137,6 +190,8 @@ h3{margin:2px 2px 6px;font-size:12px;letter-spacing:1px;color:var(--dim);font-we
   </div>
 </section>
 
+<section id="stats" class="hidden"></section>
+<div id="prof" class="hidden"><div class="box"></div></div>
 <script>
 const $ = s => document.querySelector(s);
 const TC = {2: getComputedStyle(document.documentElement).getPropertyValue('--t').trim(),
@@ -173,6 +228,8 @@ async function loadList() {
       <div class="meta"><span>${date.toLocaleDateString('uk-UA')} ${date.toLocaleTimeString('uk-UA', {hour:'2-digit', minute:'2-digit'})}</span>
         ${mode ? `<span>${mode}</span>` : ''}
         ${s && s.me ? `<span>K/D <b>${s.k}/${s.d}</b></span>` : ''}
+        ${s && s.rating != null ? `<span>рейтинг <b class="${s.rating >= 1.15 ? 'good' : s.rating < 0.85 ? 'bad' : ''}">${s.rating.toFixed(2)}</b></span>` : ''}
+        ${s && s.adr != null ? `<span>ADR <b>${Math.round(s.adr)}</b></span>` : ''}
         <span>${d.src === 'upload' ? 'завантажена' : 'з CS2'}</span>
         ${d.ready ? '' : `<span>${d.job && d.job !== 'done' ? esc(d.job) + '…' : 'ще не розібрана'}</span>`}</div>`;
     c.onclick = () => openDemo(d.id, d.map);
@@ -219,6 +276,7 @@ async function openDemo(id, map) {
     await new Promise(res => setTimeout(res, 600));
   }
   await prepare();
+  $('#statsBtn').classList.toggle('hidden', !D.stats || !Object.keys(D.stats).length);
   $('#loading').classList.add('hidden');
 }
 
@@ -349,13 +407,14 @@ function renderPlayers(force) {
     html += `<div class="team"><h4><span class="c${TN[t]}">${TN[t] === 'CT' ? 'КОНТР-ТЕРОРИСТИ' : 'ТЕРОРИСТИ'}</span></h4>`;
     for (const {p, s, k, d} of groups[t]) {
       html += `<div class="pl ${TN[t]} ${s.alive ? '' : 'dead'} ${p.sid === ME ? 'me' : ''} ${follow === p.i ? 'focus' : ''}" data-i="${p.i}">
-        <span class="n">${esc(p.name)}</span><span class="kd">${k} / ${d}</span>
+        <span class="n">${esc(p.name)}</span><span class="kd">${k} / ${d}${D.stats && D.stats[p.sid] ? `<button class="prof" data-sid="${p.sid}" title="Профіль і статистика">👤</button>` : ''}</span>
         <span class="w">${s.alive ? esc(s.w) + (s.ar ? ' · 🛡' + s.ar : '') : 'мертвий'}</span><span class="m">$${s.m ?? 0}</span>
         <span class="hp"><i style="width:${s.hp || 0}%"></i></span></div>`;
     }
     html += '</div>';
   }
   $('#left').innerHTML = html;
+  $('#left').querySelectorAll('.prof').forEach(b => b.onclick = e => { e.stopPropagation(); openProfile(b.dataset.sid); });
   $('#left').querySelectorAll('.pl').forEach(el => el.onclick = () => {
     const i = +el.dataset.i; follow = follow === i ? null : i; if (follow != null && cam.z < 2) cam.z = 2.2; renderPlayers(true);
   });
@@ -555,7 +614,7 @@ document.querySelectorAll('#layers [data-l]').forEach(b => b.onclick = () => { L
 $('#play').onclick = () => { playing = !playing; };
 $('#prevR').onclick = () => setRound(R - 1);
 $('#nextR').onclick = () => setRound(R + 1);
-$('#back').onclick = () => { history.replaceState(null, '', location.pathname); D = null; playing = false; $('#view').classList.add('hidden'); $('#home').classList.remove('hidden'); $('#back').classList.add('hidden'); $('#title').textContent = ''; loadList(); };
+$('#back').onclick = () => { $('#stats').classList.add('hidden'); $('#statsBtn').classList.add('hidden'); history.replaceState(null, '', location.pathname); D = null; playing = false; $('#view').classList.add('hidden'); $('#home').classList.remove('hidden'); $('#back').classList.add('hidden'); $('#title').textContent = ''; loadList(); };
 for (const v of [0.5, 1, 2, 4, 8]) {
   const b = document.createElement('button'); b.textContent = v + '×'; b.dataset.v = v;
   b.onclick = () => { speed = v; document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.v === speed)); };
@@ -598,7 +657,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'BracketLeft') setRound(R - 1);
   else if (e.code === 'BracketRight') setRound(R + 1);
   else if (e.code === 'KeyF') { const me = D.players.find(p => p.sid === ME); if (me) { follow = follow === me.i ? null : me.i; if (follow != null) cam.z = Math.max(cam.z, 2.2); renderPlayers(true); } }
-  else if (e.code === 'Escape') $('#back').click();
+  else if (e.code === 'Escape') { if (!$('#prof').classList.contains('hidden')) closeProfile(); else if (!$('#stats').classList.contains('hidden')) toggleStats(false); else $('#back').click(); }
   else if (/^Digit[1-5]$/.test(e.code)) document.querySelectorAll('#speed button')[+e.code.slice(5) - 1]?.click();
 });
 
@@ -628,13 +687,147 @@ function loop(now) {
 resize();
 loadList();
 requestAnimationFrame(loop);
+// ================================================================ статистика
+const RANKS = ['—','Silver I','Silver II','Silver III','Silver IV','Silver Elite','Silver Elite Master','Gold Nova I','Gold Nova II','Gold Nova III','Gold Nova Master','Master Guardian I','Master Guardian II','Master Guardian Elite','Distinguished Master Guardian','Legendary Eagle','Legendary Eagle Master','Supreme Master First Class','The Global Elite'];
+function rankBadge(s) {
+  if (!s || !s.rank) return '';
+  if (s.rank_type === 11) {
+    const r = s.rank, c = r >= 30000 ? '#f3c74b' : r >= 25000 ? '#eb4b4b' : r >= 20000 ? '#d32ce6' : r >= 15000 ? '#8847ff' : r >= 10000 ? '#4b69ff' : r >= 5000 ? '#5e98d9' : '#b0c3d9';
+    return `<span class="rank" style="background:${c}22;color:${c};border:1px solid ${c}66" title="Premier">${r.toLocaleString('uk-UA')}</span>`;
+  }
+  const n = RANKS[s.rank] || ('ранг ' + s.rank);
+  return `<span class="rank" style="background:#ffffff10;color:#cfd3da;border:1px solid #ffffff22" title="${s.rank_type === 7 ? 'Wingman' : 'Змагальний'}">${n}</span>`;
+}
+const ava = (p, cls = 'ava') => p.avatar ? `<div class="${cls}" style="background-image:url('${esc(p.avatar)}')"></div>` : `<div class="${cls}">${esc((p.name || '?')[0])}</div>`;
+const pct = v => v == null ? '—' : v + '%';
+const lastTeam = p => [...p.team].reverse().find(x => x) || p.team.find(x => x) || 0;
+function cls(v, good, bad, lower) {
+  if (v == null) return '';
+  if (lower) return v <= good ? 'good' : v >= bad ? 'bad' : '';
+  return v >= good ? 'good' : v <= bad ? 'bad' : '';
+}
+// колонки: [заголовок, підказка, функція значення, клас]
+const COLS = [
+  ['Рейтинг', 'Рейтинг HLTV 1.0: 1.00 — середньо, 1.15+ — добре', s => s.rating.toFixed(2), s => 'rt ' + cls(s.rating, 1.15, 0.85)],
+  ['K', 'Кіли', s => s.k], ['D', 'Смерті', s => s.d], ['A', 'Асисти', s => s.a],
+  ['±', 'Кіли мінус смерті', s => (s.k - s.d > 0 ? '+' : '') + (s.k - s.d), s => cls(s.k - s.d, 1, -1)],
+  ['ADR', 'Середній урон за раунд', s => Math.round(s.adr), s => cls(s.adr, 85, 60)],
+  ['KAST', '% раундів з кілом, асистом, виживанням або трейдом', s => pct(s.kast), s => cls(s.kast, 75, 60)],
+  ['HS%', 'Кіли в голову', s => pct(s.hs), null, 'sep'],
+  ['Реакція', 'Час від моменту, коли ворог з\'явився в полі зору, до першого урону (медіана). Менше — краще', s => s.ttd ? s.ttd + ' мс' : '—', s => cls(s.ttd, 450, 650, true), 'sep'],
+  ['Приціл', 'Наскільки приціл був далеко від голови ворога в момент, коли він з\'явився (медіана, градуси). Менше — краще', s => s.cp != null ? s.cp + '°' : '—', s => cls(s.cp, 5, 9, true)],
+  ['Точність', 'Влучання / постріли (без ножа й гранат)', s => pct(s.acc)],
+  ['В голову', '% влучань, що прийшли в голову', s => pct(s.head_acc), s => cls(s.head_acc, 25, 12)],
+  ['Спрей', 'Точність куль після 3-ї в черзі', s => pct(s.spray_acc)],
+  ['1-ша куля', 'Точність першої кулі', s => pct(s.first_acc)],
+  ['Стрейф', 'Контрстрейф: % перших пострілів, зроблених майже стоячи (≤34% швидкості)', s => pct(s.cs), s => cls(s.cs, 75, 50)],
+  ['Відкриття', 'Перший кіл раунду: виграні – програні', s => `${s.open_w || 0}–${s.open_l || 0}`, s => cls((s.open_w || 0) - (s.open_l || 0), 1, -1), 'sep'],
+  ['Трейди', 'Помстився за тіммейта протягом 5 с', s => s.trade_k || 0],
+  ['Мульти', '2 / 3 / 4 / 5 кілів за раунд', s => `${s.k2 || 0}/${s.k3 || 0}/${s.k4 || 0}/${s.k5 || 0}`],
+  ['Клатчі', 'Виграні / всього 1vX', s => `${s.clutch_w || 0}/${s.clutch_n || 0}`],
+  ['Засліпив', 'Ворогів засліплено флешками', s => s.enemies_flashed || 0, null, 'sep'],
+  ['Сліпота', 'Сумарний час сліпоти ворогів, с', s => (s.blind_time || 0).toFixed(1)],
+  ['Флеш-ас.', 'Асисти флешкою', s => s.flash_a || 0],
+  ['Урон гранат', 'Урон HE і молотовами', s => s.util_dmg || 0],
+];
+function toggleStats(on) {
+  const el = $('#stats');
+  on = on ?? el.classList.contains('hidden');
+  el.classList.toggle('hidden', !on);
+  $('#statsBtn').textContent = on ? '🎬 Реплей' : '📊 Статистика';
+  if (on) { playing = false; renderStats(); }
+}
+$('#statsBtn').onclick = () => toggleStats();
+function renderStats() {
+  const last = D.rounds[D.rounds.length - 1]?.score || [0, 0];
+  const teams = {3: [], 2: []};
+  for (const p of D.players) { const st = D.stats[p.sid]; if (st && teams[lastTeam(p)]) teams[lastTeam(p)].push({p, st}); }
+  let h = `<h2>${esc(mapName(D.map))} · <span class="cT">${last[0]}</span> : <span class="cCT">${last[1]}</span></h2>
+    <div class="sub">${D.rounds.length} раундів · наведи на назву колонки — там пояснення · клік по гравцю — профіль</div>`;
+  for (const t of [3, 2]) {
+    const rows = teams[t].sort((a, b) => b.st.rating - a.st.rating);
+    if (!rows.length) continue;
+    const won = (t === 2 ? last[0] : last[1]) > (t === 2 ? last[1] : last[0]);
+    h += `<div class="teamhead"><b class="c${TN[t]}">${t === 3 ? 'КОНТР-ТЕРОРИСТИ' : 'ТЕРОРИСТИ'}</b><span class="${won ? 'W' : 'L'}">${won ? 'перемога' : 'поразка'}</span><span style="color:var(--dim);font-size:12px">(сторона наприкінці матчу)</span></div>
+      <table class="st"><thead><tr><th>Гравець</th>${COLS.map(c => `<th class="${c[4] || ''}" title="${esc(c[1])}">${c[0]}</th>`).join('')}</tr></thead><tbody>`;
+    for (const {p, st} of rows) {
+      h += `<tr class="row ${p.sid === ME ? 'me' : ''}" data-sid="${p.sid}"><td class="nm">${ava(p)}<span>${esc(p.name)}</span>${p.sid === ME ? '<span style="color:var(--acc)">★</span>' : ''}</td>` +
+        COLS.map(c => `<td class="${c[4] || ''} ${c[3] ? c[3](st) : ''}">${c[2](st)}</td>`).join('') + '</tr>';
+    }
+    h += '</tbody></table>';
+  }
+  $('#stats').innerHTML = h;
+  $('#stats').querySelectorAll('tr.row').forEach(r => r.onclick = () => openProfile(r.dataset.sid));
+}
+
+function closeProfile() { $('#prof').classList.add('hidden'); }
+$('#prof').onclick = e => { if (e.target.id === 'prof') closeProfile(); };
+function openProfile(sid) {
+  const p = D.bySid[sid], s = D.stats[sid];
+  if (!p || !s) return;
+  const tile = (l, v, h, c) => `<div class="tile"><div class="l">${l}</div><div class="v ${c || ''}">${v}</div>${h ? `<div class="h">${h}</div>` : ''}</div>`;
+  const bars = s.per_round.map((r, i) => {
+    const won = D.rounds[i] && D.rounds[i].win && D.rounds[i].win === teamAt(p, D.rounds[i].freeze);
+    return `<div class="b ${won ? 'won' : ''} ${r[2] ? 'dead' : ''}" title="Раунд ${i + 1}: ${r[0]} кіл., ${r[1]} урону${r[2] ? ', загинув' : ''}${won ? ', раунд виграно' : ''}" data-r="${i}" style="height:100%"><i style="height:${Math.min(100, r[1] / 2)}%"></i>${r[0] ? `<em>${r[0]}</em>` : ''}</div>`;
+  }).join('');
+  const wl = s.weapons.slice(0, 8).map(w => `<tr><td>${esc(w[0])}</td><td>${w[1]} кіл.</td><td>${w[2]} HS</td></tr>`).join('');
+  const sid64 = p.sid;
+  $('#prof .box').innerHTML = `
+    <div class="ph">${ava(p, 'big')}
+      <div style="flex:1;min-width:0">
+        <h2>${esc(p.name)}${rankBadge(s)}</h2>
+        <div class="clan">${s.clan ? esc(s.clan) + ' · ' : ''}${p.country ? esc(p.country) + ' · ' : ''}${s.wins ? s.wins + ' перемог' : ''}${s.ping ? ' · пінг ' + s.ping : ''}</div>
+        <div class="links">
+          <a href="${esc(p.profile || 'https://steamcommunity.com/profiles/' + sid64)}" target="_blank" rel="noopener">Steam</a>
+          <a href="https://leetify.com/app/profile/${sid64}" target="_blank" rel="noopener">Leetify</a>
+          <a href="https://csstats.gg/player/${sid64}" target="_blank" rel="noopener">csstats.gg</a>
+          <a href="https://faceitfinder.com/profile/${sid64}" target="_blank" rel="noopener">FACEIT</a>
+        </div>
+      </div>
+      <button id="pfollow">🎬 Дивитись за ним</button>
+      <button onclick="closeProfile()">✕</button>
+    </div>
+    ${s.xhair ? `<div class="xh">Приціл: <span>${esc(s.xhair)}</span><button id="xcopy" style="font-size:11px;padding:2px 8px">копіювати</button></div>` : ''}
+    <div class="tiles">
+      ${tile('РЕЙТИНГ', s.rating.toFixed(2), 'HLTV 1.0', cls(s.rating, 1.15, 0.85))}
+      ${tile('K / D / A', `${s.k} / ${s.d} / ${s.a}`, `${s.hsk || 0} в голову (${s.hs}%)`)}
+      ${tile('ADR', Math.round(s.adr), `${s.dmg || 0} урону за матч`, cls(s.adr, 85, 60))}
+      ${tile('KAST', pct(s.kast), `вижив у ${s.survived || 0} з ${s.rounds} раундів`, cls(s.kast, 75, 60))}
+      ${tile('РЕАКЦІЯ', s.ttd ? s.ttd + ' мс' : '—', s.ttd_n ? `з ${s.ttd_n} сутичок` : 'мало даних', cls(s.ttd, 450, 650, true))}
+      ${tile('ПРИЦІЛ', s.cp != null ? s.cp + '°' : '—', 'від голови, коли ворог з\'явився', cls(s.cp, 5, 9, true))}
+      ${tile('ТОЧНІСТЬ', pct(s.acc), `${s.hits || 0} влучань з ${s.shots || 0}`)}
+      ${tile('В ГОЛОВУ', pct(s.head_acc), `${s.head_hits || 0} влучань у голову`, cls(s.head_acc, 25, 12))}
+      ${tile('СПРЕЙ', pct(s.spray_acc), 'кулі після 3-ї')}
+      ${tile('1-ША КУЛЯ', pct(s.first_acc), 'точність першого пострілу')}
+      ${tile('КОНТРСТРЕЙФ', pct(s.cs), 'постріли майже стоячи', cls(s.cs, 75, 50))}
+      ${tile('ВІДКРИТТЯ', `${s.open_w || 0}–${s.open_l || 0}`, 'перший кіл раунду')}
+      ${tile('ТРЕЙДИ', s.trade_k || 0, 'помста за тіммейта ≤5 с')}
+      ${tile('КЛАТЧІ', `${s.clutch_w || 0}/${s.clutch_n || 0}`, [1,2,3,4,5].filter(n => s['clutch_1v' + n]).map(n => `1v${n}: ${s['clutch_1v' + n + '_w'] || 0}/${s['clutch_1v' + n]}`).join(' · ') || 'не було')}
+      ${tile('МУЛЬТИКІЛИ', `${s.k2 || 0}/${s.k3 || 0}/${s.k4 || 0}/${s.k5 || 0}`, '2k / 3k / 4k / ейс')}
+      ${tile('ФЛЕШКИ', s.enemies_flashed || 0, `${(s.blind_time || 0).toFixed(1)} с сліпоти · ${s.flash_a || 0} асист. · ${s.team_flashed || 0} своїх`)}
+      ${tile('УРОН ГРАНАТ', s.util_dmg || 0, `HE ${s.he_dmg || 0} · вогонь ${s.fire_dmg || 0}`)}
+      ${tile('КИНУВ', (s.thrown_smoke || 0) + (s.thrown_flash || 0) + (s.thrown_he || 0) + (s.thrown_molly || 0), `дим ${s.thrown_smoke || 0} · флеш ${s.thrown_flash || 0} · HE ${s.thrown_he || 0} · мол ${s.thrown_molly || 0}`)}
+      ${tile('СПЕЦ-КІЛИ', (s.smoke_k || 0) + (s.wall_k || 0) + (s.noscope_k || 0), `крізь дим ${s.smoke_k || 0} · прострел ${s.wall_k || 0} · noscope ${s.noscope_k || 0}`)}
+      ${s.spent ? tile('ВИТРАТИВ', '$' + s.spent.toLocaleString('uk-UA'), `MVP ${s.mvps || 0} · очки ${s.score || 0}`) : ''}
+    </div>
+    <div class="sec">ПО РАУНДАХ — урон (стовпчик), кіли (цифра), смерть (червона крапка) · клік — перейти до раунду</div>
+    <div class="bars">${bars}</div>
+    ${wl ? `<div class="sec">ЗБРОЯ</div><table class="wt">${wl}</table>` : ''}`;
+  $('#prof').classList.remove('hidden');
+  $('#pfollow').onclick = () => { closeProfile(); toggleStats(false); follow = p.i; cam.z = Math.max(cam.z, 2.2); renderPlayers(true); };
+  const xc = $('#xcopy'); if (xc) xc.onclick = () => { navigator.clipboard.writeText(s.xhair); xc.textContent = 'скопійовано ✓'; };
+  $('#prof').querySelectorAll('.bars .b').forEach(b => b.onclick = () => { closeProfile(); toggleStats(false); follow = p.i; setRound(+b.dataset.r); playing = true; });
+}
+
 // посилання виду #<id> або #<id>/r5 відкриває одразу демку (і раунд)
 async function fromHash() {
-  const m = location.hash.match(/^#([0-9a-z_]+)(?:\/r(\d+))?(?:\/t(\d+))?/);
+  const m = location.hash.match(/^#([0-9a-z]+)(?:\/r(\d+))?(?:\/t(\d+))?/);
   if (!m) return;
   await openDemo(m[1]);
   if (m[2] && D) setRound(+m[2] - 1);
   if (m[3] && D) cur = D.rounds[R].freeze + 64 * +m[3];
+  const ex = location.hash.match(/\/(stats|p(\d{17}))$/);
+  if (ex && D && D.stats) { toggleStats(true); if (ex[2]) openProfile(ex[2]); }
 }
 fromHash();
 </script>

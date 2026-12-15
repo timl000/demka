@@ -265,6 +265,37 @@ def parse(path, progress=lambda s: None):
         cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
         ov = {"pos_x": cx - span / 2, "pos_y": cy + span / 2, "scale": span / 1024, "split": None, "noimg": True}
 
-    return {"map": mp, "server": hdr.get("server_name", ""), "tickrate": 64, "step": STEP,
-            "ticks": ticks, "players": players, "weapons": weapons, "rounds": rounds,
-            "shots": shots, "kills": kills, "nades": traj, "fx": fx, "bomb": bomb, "ov": ov}
+    d = {"map": mp, "server": hdr.get("server_name", ""), "tickrate": 64, "step": STEP,
+         "ticks": ticks, "players": players, "weapons": weapons, "rounds": rounds,
+         "shots": shots, "kills": kills, "nades": traj, "fx": fx, "bomb": bomb, "ov": ov}
+    progress("статистика")
+    try:
+        import stats
+        d["stats"] = stats.compute(p, d)
+    except Exception:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        d["stats"] = {}
+    return d
+
+
+def steam_profiles(d, api_key):
+    """Аватарки й посилання на профілі Steam (публічні дані через Web API)."""
+    import json
+    import urllib.request
+    if not api_key:
+        return
+    ids = ",".join(pl["sid"] for pl in d["players"])
+    try:
+        url = f"https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key={api_key}&steamids={ids}"
+        res = json.load(urllib.request.urlopen(url, timeout=15))["response"]["players"]
+    except Exception as e:  # noqa: BLE001
+        print("steam profiles:", e)
+        return
+    info = {x["steamid"]: x for x in res}
+    for pl in d["players"]:
+        x = info.get(pl["sid"])
+        if x:
+            pl["avatar"] = x.get("avatarfull") or x.get("avatarmedium")
+            pl["profile"] = x.get("profileurl")
+            pl["country"] = x.get("loccountrycode")

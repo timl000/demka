@@ -46,6 +46,7 @@ def main():
         d = parse.parse(f)
         d["file"] = f.name
         d["me"] = server.me_in(d)
+        parse.steam_profiles(d, cfg.get("api_key"))
         (SITE / "data" / f"{i}.json").write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False))
         demos.append({"id": i, "file": f.name, "map": d["map"], "server": d["server"],
                       "mtime": int(f.stat().st_mtime), "size": f.stat().st_size, "src": "steam",
