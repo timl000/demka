@@ -30,7 +30,15 @@ def main():
     files = sync.main()
 
     cfg = json.loads(cfg_path.read_text())  # fetch.js оновив last_code/pending
-    STATE.write_text(json.dumps({"last_code": cfg.get("last_code"), "pending": cfg.get("pending", [])}, indent=1))
+    # матч без демки чекаємо до 12 год (Valve викладає її через кілька хвилин; деякі так і не з'являються)
+    import time
+    now = int(time.time())
+    since = {c: t for c, t in state.get("since", {}).items() if c in cfg.get("pending", [])}
+    for c in cfg.get("pending", []):
+        since.setdefault(c, now)
+    pending = [c for c in cfg.get("pending", []) if now - since[c] < 12 * 3600]
+    since = {c: since[c] for c in pending}
+    STATE.write_text(json.dumps({"last_code": cfg.get("last_code"), "pending": pending, "since": since}, indent=1))
 
     if not files:
         print("нових демок нема")
