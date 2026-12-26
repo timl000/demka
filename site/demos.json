@@ -1,6 +1,33 @@
 {
 "demos": [
 {
+"id": "3861824568662426082",
+"file": "match_3861824568662426082.dem",
+"map": "de_nuke",
+"server": "Valve Counter-Strike 2 eu_north Server (srcds6024-sto1.186.209)",
+"mtime": 1798302200,
+"size": 220485314,
+"src": "steam",
+"ready": true,
+"job": null,
+"sum": {
+"rounds": 23,
+"score": [
+10,
+13
+],
+"mine": 10,
+"theirs": 13,
+"k": 14,
+"d": 19,
+"players": 10,
+"me": "Tim",
+"rating": 0.75,
+"adr": 77.4,
+"hs": 57
+}
+},
+{
 "id": "3861644781331415284",
 "file": "match_3861644781331415284.dem",
 "map": "de_ancient",
